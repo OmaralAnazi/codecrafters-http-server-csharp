@@ -8,7 +8,7 @@ public static class ClientHandler
 {
     public const int BUFFER_SIZE = 1_024;
 
-    public static async Task HandleRequestAsync(Socket socket)
+    public static async Task HandleRequestAsync(Socket socket, string[] args)
     {
         var buffer = new byte[BUFFER_SIZE];
         var received = await socket.ReceiveAsync(buffer);
@@ -18,7 +18,7 @@ public static class ClientHandler
 
         if (request.Target.StartsWith("/echo"))
         {
-            var content = request.Target.Replace("/echo/", "");
+            var content = request.Target["/echo/".Length..];
             var length = content.Length;
             var statusCode = 200;
             var headers = new Dictionary<string, string>
@@ -41,6 +41,32 @@ public static class ClientHandler
             };
 
             response = new HttpResponse(statusCode, headers, content);
+        }
+        else if (request.Target.StartsWith("/files"))
+        {
+            var dir = args[1];
+            var fileName = request.Target["/files/".Length..];
+            var filePath = dir + fileName;
+
+            if (File.Exists(filePath))
+            {
+                byte[] fileBytes = File.ReadAllBytes(filePath);
+
+                var content = Encoding.UTF8.GetString(fileBytes);
+                var length = fileBytes.Length;
+                var statusCode = 200;
+                var headers = new Dictionary<string, string>
+                {
+                    { "Content-Type", "application/octet-stream" },
+                    { "Content-Length", length.ToString() }
+                };
+
+                response = new HttpResponse(statusCode, headers, content);
+            }
+            else
+            {
+                response = new HttpResponse(404, [], "");
+            }
         }
         else
         {

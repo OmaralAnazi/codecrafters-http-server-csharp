@@ -8,5 +8,5 @@ server.Start();
 while (true)
 {
     var socket = server.AcceptSocket(); // wait for client
-    _ = Task.Run(() => ClientHandler.HandleRequestAsync(socket));
+    _ = Task.Run(() => ClientHandler.HandleRequestAsync(socket, args));
 }
