@@ -38,8 +38,8 @@ public class Request
 
             if (readingHeaders)
             {
-                var key = content.Split(":")[0];
-                var value = content.Split(":")[1];
+                var key = content.Split(":")[0].Trim();
+                var value = content.Split(":")[1].Trim();
                 Headers.Add(key, value);
             }
             else
