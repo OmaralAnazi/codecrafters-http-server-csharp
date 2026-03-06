@@ -42,7 +42,7 @@ public static class ClientHandler
 
             response = new HttpResponse(statusCode, headers, content);
         }
-        else if (request.Target.StartsWith("/files"))
+        else if (request.Target.StartsWith("/files") && request.Method == HttpMethods.GET)
         {
             var dir = args[1];
             var fileName = request.Target["/files/".Length..];
@@ -67,6 +67,18 @@ public static class ClientHandler
             {
                 response = new HttpResponse(404, [], "");
             }
+        }
+        else if (request.Target.StartsWith("/files") && request.Method == HttpMethods.POST)
+        {
+            var dir = args[1];
+            var fileName = request.Target["/files/".Length..];
+            var filePath = dir + fileName;
+            var content = request.Body;
+
+            using var file = File.Create(filePath);
+            await file.WriteAsync(Encoding.UTF8.GetBytes(content));
+
+            response = new HttpResponse(201, [], "");
         }
         else
         {
