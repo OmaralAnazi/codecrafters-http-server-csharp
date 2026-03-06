@@ -9,6 +9,6 @@ TcpListener server = new TcpListener(IPAddress.Any, 4221);
 server.Start();
 var socket = server.AcceptSocket(); // wait for client
 
-var response = new Response(233, [], "");
+var response = new Response(200, [], "");
 
 socket.Send(response.ToBytes());

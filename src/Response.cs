@@ -14,11 +14,21 @@ public class Response {
 
     public override string ToString()
     {
-        return $"{HTTP_VERSION} {StatusCode}\r\n{string.Join("\r\n", Headers)}\r\n\r\n{Body}";
+        return $"{HTTP_VERSION} {StatusCode} {GetReasonPhrase()}\r\n{string.Join("\r\n", Headers)}\r\n\r\n{Body}";
     }
-    
+
     public byte[] ToBytes()
     {
         return Encoding.UTF8.GetBytes(ToString());
+    }
+    
+    private string GetReasonPhrase()
+    {
+        return StatusCode switch
+        {
+            200 => "OK",
+            404 => "Not Found",
+            _ => ""
+        };
     }
 }
