@@ -8,3 +8,7 @@ Console.WriteLine("Logs from your program will appear here!");
 TcpListener server = new TcpListener(IPAddress.Any, 4221);
 server.Start();
 server.AcceptSocket(); // wait for client
+
+var response = new Response(200, [], "");
+
+server.Send(response.ToString());
