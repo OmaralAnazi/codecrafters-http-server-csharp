@@ -1,6 +1,6 @@
 namespace codecrafters_http_server.src;
 
-public class Request
+public class HttpRequest
 {
     public const string HTTP_VERSION = "HTTP/1.1";
     public HttpMethods Method { get; set; }
@@ -8,7 +8,7 @@ public class Request
     public Dictionary<string, string> Headers { get; set; } = new();
     public string Body { get; set; } = string.Empty;
 
-    public Request(string rawRequest)
+    public HttpRequest(string rawRequest)
     {
         var splitedRawRequest = rawRequest.Split("\r\n");
         var requestLine = splitedRawRequest[0];
@@ -48,5 +48,4 @@ public class Request
             }
         }
     }
-
 }

@@ -6,49 +6,48 @@ namespace codecrafters_http_server;
 
 public static class ClientHandler
 {
+    public const int BUFFER_SIZE = 1_024;
+
     public static async Task HandleRequestAsync(Socket socket)
     {
-        var buffer = new byte[1_024];
+        var buffer = new byte[BUFFER_SIZE];
         var received = await socket.ReceiveAsync(buffer);
         var rawRequest = Encoding.UTF8.GetString(buffer, 0, received);
-        var request = new Request(rawRequest);
-
-        var statusCode = 200;
-
-        if (!string.Equals(request.Target, "/", StringComparison.OrdinalIgnoreCase))
-        {
-            statusCode = 404;
-        }
-
-        var response = new Response(statusCode, [], "");
+        var request = new HttpRequest(rawRequest);
+        HttpResponse response;
 
         if (request.Target.StartsWith("/echo"))
         {
             var content = request.Target.Replace("/echo/", "");
             var length = content.Length;
-            statusCode = 200;
+            var statusCode = 200;
             var headers = new Dictionary<string, string>
             {
                 { "Content-Type", "text/plain" },
                 { "Content-Length", length.ToString() }
             };
 
-            response = new Response(statusCode, headers, content);
+            response = new HttpResponse(statusCode, headers, content);
         }
-
-        if (request.Target.StartsWith("/user-agent"))
+        else if (request.Target.StartsWith("/user-agent"))
         {
             var content = request.Headers["User-Agent"];
             var length = content.Length;
-            statusCode = 200;
+            var statusCode = 200;
             var headers = new Dictionary<string, string>
             {
                 { "Content-Type", "text/plain" },
                 { "Content-Length", length.ToString() }
             };
 
-            response = new Response(statusCode, headers, content);
+            response = new HttpResponse(statusCode, headers, content);
         }
+        else
+        {
+            var statusCode = string.Equals(request.Target, "/") ? 200 : 404;
+            response = new HttpResponse(statusCode, [], "");
+        }
+
 
         await socket.SendAsync(response.ToBytes());
     }
