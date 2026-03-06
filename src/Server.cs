@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Text;
+using codecrafters_http_server.src;
 
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 Console.WriteLine("Logs from your program will appear here!");
@@ -9,6 +11,18 @@ TcpListener server = new TcpListener(IPAddress.Any, 4221);
 server.Start();
 var socket = server.AcceptSocket(); // wait for client
 
-var response = new Response(200, [], "");
+var buffer = new byte[1_024];
+var received = await socket.ReceiveAsync(buffer);
+var rawRequest = Encoding.UTF8.GetString(buffer, 0, received);
+var request = new Request(rawRequest);
 
-socket.Send(response.ToBytes());
+var statusCode = 200;
+
+if (string.Equals(request.Target, "/", StringComparison.OrdinalIgnoreCase))
+{
+    statusCode = 404;
+}
+
+var response = new Response(statusCode, [], "");
+
+await socket.SendAsync(response.ToBytes());
