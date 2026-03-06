@@ -25,4 +25,13 @@ if (!string.Equals(request.Target, "/", StringComparison.OrdinalIgnoreCase))
 
 var response = new Response(statusCode, [], "");
 
+if (request.Target.StartsWith("/echo"))
+{
+    var content = request.Target.Replace("/echo/", "");
+    var length = content.Length;
+    List<string> headers = ["Content-Type: text/plain", $"Content-Length: {length}"];
+
+    response = new Response(statusCode, headers, content);
+}
+
 await socket.SendAsync(response.ToBytes());
