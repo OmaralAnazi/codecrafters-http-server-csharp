@@ -7,8 +7,8 @@ Console.WriteLine("Logs from your program will appear here!");
 // TODO: Uncomment the code below to pass the first stage
 TcpListener server = new TcpListener(IPAddress.Any, 4221);
 server.Start();
-server.AcceptSocket(); // wait for client
+var socket = server.AcceptSocket(); // wait for client
 
-var response = new Response(200, [], "");
+var response = new Response(233, [], "");
 
-server.Send(response.ToString());
+socket.Send(response.ToBytes());

@@ -1,3 +1,5 @@
+using System.Text;
+
 public class Response {
     public const string HTTP_VERSION = "HTTP/1.1";
     public int StatusCode { get; set; }
@@ -10,7 +12,13 @@ public class Response {
         Body = body;
     }
 
-    public override string ToString() {
+    public override string ToString()
+    {
         return $"{HTTP_VERSION} {StatusCode}\r\n{string.Join("\r\n", Headers)}\r\n\r\n{Body}";
+    }
+    
+    public byte[] ToBytes()
+    {
+        return Encoding.UTF8.GetBytes(ToString());
     }
 }
