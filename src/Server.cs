@@ -30,7 +30,25 @@ if (request.Target.StartsWith("/echo"))
     var content = request.Target.Replace("/echo/", "");
     var length = content.Length;
     statusCode = 200;
-    List<string> headers = ["Content-Type: text/plain", $"Content-Length: {length}"];
+    var headers = new Dictionary<string, string>
+    {
+        { "Content-Type", "text/plain" },
+        { "Content-Length", length.ToString() }
+    };
+
+    response = new Response(statusCode, headers, content);
+}
+
+if (request.Target.StartsWith("/user-agent"))
+{
+    var content = request.Headers["User-Agent"];
+    var length = content.Length;
+    statusCode = 200;
+    var headers = new Dictionary<string, string>
+    {
+        { "Content-Type", "text/plain" },
+        { "Content-Length", length.ToString() }
+    };
 
     response = new Response(statusCode, headers, content);
 }
