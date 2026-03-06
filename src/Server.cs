@@ -18,10 +18,10 @@ var request = new Request(rawRequest);
 
 var statusCode = 200;
 
-// if (!string.Equals(request.Target, "/", StringComparison.OrdinalIgnoreCase))
-// {
-//     statusCode = 404;
-// }
+if (!string.Equals(request.Target, "/", StringComparison.OrdinalIgnoreCase))
+{
+    statusCode = 404;
+}
 
 var response = new Response(statusCode, [], "");
 
@@ -29,6 +29,7 @@ if (request.Target.StartsWith("/echo"))
 {
     var content = request.Target.Replace("/echo/", "");
     var length = content.Length;
+    statusCode = 200;
     List<string> headers = ["Content-Type: text/plain", $"Content-Length: {length}"];
 
     response = new Response(statusCode, headers, content);
