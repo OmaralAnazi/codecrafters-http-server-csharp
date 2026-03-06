@@ -18,7 +18,7 @@ var request = new Request(rawRequest);
 
 var statusCode = 200;
 
-if (string.Equals(request.Target, "/", StringComparison.OrdinalIgnoreCase))
+if (!string.Equals(request.Target, "/", StringComparison.OrdinalIgnoreCase))
 {
     statusCode = 404;
 }
