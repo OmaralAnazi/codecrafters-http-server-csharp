@@ -9,11 +9,11 @@ public class HttpResponse
     public Dictionary<string, string> Headers { get; set; }
     public string Body { get; set; }
 
-    public HttpResponse(int statusCode, Dictionary<string, string> headers, string body)
+    public HttpResponse(int statusCode, Dictionary<string, string>? headers = null, string? body = null)
     {
         StatusCode = statusCode;
-        Headers = headers;
-        Body = body;
+        Headers = headers ?? new Dictionary<string, string> { ["Content-Length"] = "0" };
+        Body = body ?? "";
     }
 
     public override string ToString()

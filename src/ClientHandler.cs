@@ -6,14 +6,8 @@ namespace codecrafters_http_server;
 
 public static class ClientHandler
 {
-    public const int BUFFER_SIZE = 1_024;
-
-    public static async Task HandleRequestAsync(Socket socket, string[] args)
+    public static async Task HandleRequestAsync(Socket socket, string[] args, HttpRequest request)
     {
-        var buffer = new byte[BUFFER_SIZE];
-        var received = await socket.ReceiveAsync(buffer);
-        var rawRequest = Encoding.UTF8.GetString(buffer, 0, received);
-        var request = new HttpRequest(rawRequest);
         HttpResponse response;
 
         if (request.Target.StartsWith("/echo"))
@@ -65,7 +59,7 @@ public static class ClientHandler
             }
             else
             {
-                response = new HttpResponse(404, [], "");
+                response = new HttpResponse(404);
             }
         }
         else if (request.Target.StartsWith("/files") && request.Method == HttpMethods.POST)
@@ -78,12 +72,12 @@ public static class ClientHandler
             using var file = File.Create(filePath);
             await file.WriteAsync(Encoding.UTF8.GetBytes(content));
 
-            response = new HttpResponse(201, [], "");
+            response = new HttpResponse(201);
         }
         else
         {
             var statusCode = string.Equals(request.Target, "/") ? 200 : 404;
-            response = new HttpResponse(statusCode, [], "");
+            response = new HttpResponse(statusCode);
         }
 
 
