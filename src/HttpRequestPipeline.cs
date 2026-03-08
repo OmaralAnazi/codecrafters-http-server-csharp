@@ -30,9 +30,10 @@ public class HttpRequestPipeline
 
                 if (ctx.Response == null) throw new Exception("No response found");
 
+                var closed = ShouldCloseConnection(ctx);
+
                 await socket.SendAsync(ctx.Response.ToBytes());
 
-                var closed = CloseConnectionIfNeeded(socket, ctx);
                 if (closed) break;
             }
         }
@@ -43,17 +44,17 @@ public class HttpRequestPipeline
         }
     }
 
-    private bool CloseConnectionIfNeeded(Socket socket, HttpContext ctx)
+    private bool ShouldCloseConnection(HttpContext ctx)
     {
         ctx.Request.Headers.TryGetValue("Connection", out var connection);
-
-        if (string.Equals(connection, "close", StringComparison.OrdinalIgnoreCase))
+        var shouldClose = string.Equals(connection, "close", StringComparison.OrdinalIgnoreCase);
+        
+        if (shouldClose)
         {
-            socket.Close();
-            return true;
+            ctx.Response!.Headers["Connection"] = "close";
         }
-
-        return false;
+        
+        return shouldClose;
     }
 
     private bool RequestReceived(HttpContext ctx)
