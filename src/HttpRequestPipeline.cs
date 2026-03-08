@@ -18,20 +18,32 @@ public class HttpRequestPipeline
     {
         try
         {
-            var ctx = await CreateHttpContextAsync(socket, args);
-            var pipeline = BuildHttpRequestPipelineAsync(ctx);
+            while(true)
+            {
+                var ctx = await CreateHttpContextAsync(socket, args);
 
-            await pipeline();
+                if (!RequestReceived(ctx)) continue;
 
-            if (ctx.Response == null) throw new Exception("No response found");
+                var pipeline = BuildHttpRequestPipelineAsync(ctx);
 
-            await socket.SendAsync(ctx.Response.ToBytes());
+                await pipeline();
+
+                if (ctx.Response == null) throw new Exception("No response found");
+
+                await socket.SendAsync(ctx.Response.ToBytes());
+            }
         }
         catch (Exception exception)
         {
             Console.WriteLine(exception);
             await OnErrorAction.Invoke(socket);
         }
+    }
+
+    private bool RequestReceived(HttpContext ctx)
+    {
+        var reqText = ctx.Request.ToString();
+        return reqText != null && reqText.Length > 0;
     }
 
     private Func<Task> BuildHttpRequestPipelineAsync(HttpContext ctx)
