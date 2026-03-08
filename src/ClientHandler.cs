@@ -110,7 +110,7 @@ public static class ClientHandler
             }
             var compressedBytes = outputStream.ToArray();
 
-            ctx.Response.Body = compressedBytes.ToString()!;
+            ctx.Response.BodyBytes = compressedBytes;
             ctx.Response.Headers["Content-Length"] = compressedBytes.Length.ToString();
         }
 
