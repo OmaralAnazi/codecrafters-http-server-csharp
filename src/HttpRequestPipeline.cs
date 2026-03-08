@@ -34,7 +34,11 @@ public class HttpRequestPipeline
 
                 await socket.SendAsync(ctx.Response.ToBytes());
 
-                if (closed) break;
+                if (closed)
+                {
+                    socket.Close();
+                    break;
+                }
             }
         }
         catch (Exception exception)
