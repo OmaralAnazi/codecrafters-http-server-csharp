@@ -1,18 +1,16 @@
-using System.Net.Sockets;
 using System.Text;
-using codecrafters_http_server.src;
 
-namespace codecrafters_http_server;
+namespace codecrafters_http_server.src;
 
 public static class ClientHandler
 {
-    public static async Task HandleRequestAsync(Socket socket, string[] args, HttpRequest request)
+    public static async Task HandleRequestAsync(HttpContext ctx)
     {
         HttpResponse response;
 
-        if (request.Target.StartsWith("/echo"))
+        if (ctx.Request.Target.StartsWith("/echo"))
         {
-            var content = request.Target["/echo/".Length..];
+            var content = ctx.Request.Target["/echo/".Length..];
             var length = content.Length;
             var statusCode = 200;
             var headers = new Dictionary<string, string>
@@ -23,9 +21,9 @@ public static class ClientHandler
 
             response = new HttpResponse(statusCode, headers, content);
         }
-        else if (request.Target.StartsWith("/user-agent"))
+        else if (ctx.Request.Target.StartsWith("/user-agent"))
         {
-            var content = request.Headers["User-Agent"];
+            var content = ctx.Request.Headers["User-Agent"];
             var length = content.Length;
             var statusCode = 200;
             var headers = new Dictionary<string, string>
@@ -36,10 +34,10 @@ public static class ClientHandler
 
             response = new HttpResponse(statusCode, headers, content);
         }
-        else if (request.Target.StartsWith("/files") && request.Method == HttpMethods.GET)
+        else if (ctx.Request.Target.StartsWith("/files") && ctx.Request.Method == HttpMethods.GET)
         {
-            var dir = args[1];
-            var fileName = request.Target["/files/".Length..];
+            var dir = ctx.Args[1];
+            var fileName = ctx.Request.Target["/files/".Length..];
             var filePath = dir + fileName;
 
             if (File.Exists(filePath))
@@ -62,12 +60,12 @@ public static class ClientHandler
                 response = new HttpResponse(404);
             }
         }
-        else if (request.Target.StartsWith("/files") && request.Method == HttpMethods.POST)
+        else if (ctx.Request.Target.StartsWith("/files") && ctx.Request.Method == HttpMethods.POST)
         {
-            var dir = args[1];
-            var fileName = request.Target["/files/".Length..];
+            var dir = ctx.Args[1];
+            var fileName = ctx.Request.Target["/files/".Length..];
             var filePath = dir + fileName;
-            var content = request.Body;
+            var content = ctx.Request.Body;
 
             using var file = File.Create(filePath);
             await file.WriteAsync(Encoding.UTF8.GetBytes(content));
@@ -76,11 +74,10 @@ public static class ClientHandler
         }
         else
         {
-            var statusCode = string.Equals(request.Target, "/") ? 200 : 404;
+            var statusCode = string.Equals(ctx.Request.Target, "/") ? 200 : 404;
             response = new HttpResponse(statusCode);
         }
 
-
-        await socket.SendAsync(response.ToBytes());
+        ctx.Response = response;
     }
 }
