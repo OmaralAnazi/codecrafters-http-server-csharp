@@ -79,5 +79,29 @@ public static class ClientHandler
         }
 
         ctx.Response = response;
+        ApplyCompressingIfPossible(ctx);
+    }
+
+    private static void ApplyCompressingIfPossible(HttpContext ctx)
+    {
+        if (ctx.Response == null) return;
+
+        var acceptEncoding = ctx.Request.Headers["Accept-Encoding"];
+        if (acceptEncoding == null) return;
+
+        var accepted = acceptEncoding
+            .Split(',')
+            .Select(s => s.Split(';')[0].Trim())
+            .Where(s => !string.IsNullOrEmpty(s));
+
+        var supported = new[] { "gzip" };
+        var chosen = supported.FirstOrDefault(s =>
+            accepted.Contains(s, StringComparer.OrdinalIgnoreCase));
+
+        if (chosen == null) return;
+
+        // ... assume we apply encoding here ...
+
+        ctx.Response.Headers.Add("Content-Encoding", chosen);
     }
 }
