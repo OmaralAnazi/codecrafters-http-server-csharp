@@ -1,4 +1,5 @@
 using System.Text;
+using System.IO.Compression;
 
 namespace codecrafters_http_server.src;
 
@@ -100,7 +101,18 @@ public static class ClientHandler
 
         if (chosen == null) return;
 
-        // ... assume we apply encoding here ...
+        if (chosen == "gzip")
+        {
+            var bodyBytes = Encoding.UTF8.GetBytes(ctx.Response.Body);
+            using var outputStream = new MemoryStream();
+            using (var gzipStream = new GZipStream(outputStream, CompressionMode.Compress)) {
+                gzipStream.Write(bodyBytes, 0, bodyBytes.Length);
+            }
+            var compressedBytes = outputStream.ToArray();
+
+            ctx.Response.Body = compressedBytes.ToString()!;
+            ctx.Response.Headers["Content-Length"] = compressedBytes.Length.ToString();
+        }
 
         ctx.Response.Headers.Add("Content-Encoding", chosen);
     }
