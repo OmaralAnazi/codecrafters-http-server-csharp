@@ -1,7 +1,7 @@
 using System.Net.Sockets;
 using System.Text;
 
-namespace codecrafters_http_server.src;
+namespace codecrafters_http_server.src.Pipeline;
 
 public class HttpRequestPipeline
 {
@@ -18,11 +18,11 @@ public class HttpRequestPipeline
     {
         try
         {
-            while(true)
+            while(true) // Persistent connections: loop until Connection: close
             {
                 var ctx = await CreateHttpContextAsync(socket, args);
 
-                if (!RequestReceived(ctx)) continue;
+                if (!RequestReceived(ctx)) continue; // No request yet; keep waiting
 
                 var pipeline = BuildHttpRequestPipelineAsync(ctx);
 
@@ -69,7 +69,10 @@ public class HttpRequestPipeline
 
     private Func<Task> BuildHttpRequestPipelineAsync(HttpContext ctx)
     {
-        Func<Task> pipeline = async () => await ClientHandler.HandleRequestAsync(ctx); // TODO: this should be endpoints/controllers handler!
+        // Build chain inside-out: start with endpoints handler as core, then wrap each middleware (last→first).
+        // Each middleware gets 'next' = the rest of the chain.
+
+        Func<Task> pipeline = async () => await ControllerHandler.HandleRequestAsync(ctx);
 
         for (int i = Middlewares.Count - 1; i >= 0; i--)
         {
@@ -92,7 +95,7 @@ public class HttpRequestPipeline
         {
             Request = request,
             Response = null,
-            Args = args
+            Args = args // Used for file endpoints as required by CodeCrafters
         };
 
         return ctx;

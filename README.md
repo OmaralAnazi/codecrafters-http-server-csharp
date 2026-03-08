@@ -1,37 +1,65 @@
-[![progress-banner](https://backend.codecrafters.io/progress/http-server/a3424ed0-6403-47e5-a4d7-2c34b2e94509)](https://app.codecrafters.io/users/OmaralAnazi?r=2qF)
+# HTTP Server (C#)
 
-This is a starting point for C# solutions to the
-["Build Your Own HTTP server" Challenge](https://app.codecrafters.io/courses/http-server/overview).
+A side project for learning: building an HTTP/1.1 server from scratch using TCP primitives. Guided by the [CodeCrafters "Build Your Own HTTP Server" course](https://app.codecrafters.io/courses/http-server/overview).
 
-[HTTP](https://en.wikipedia.org/wiki/Hypertext_Transfer_Protocol) is the
-protocol that powers the web. In this challenge, you'll build a HTTP/1.1 server
-that is capable of serving multiple clients.
+## What I Built
 
-Along the way you'll learn about TCP servers,
-[HTTP request syntax](https://www.w3.org/Protocols/rfc2616/rfc2616-sec5.html),
-and more.
+- **TCP server** that binds to a port and accepts connections
+- **HTTP parsing**: request line, headers, body
+- **Controller-based routing**: ASP.NET-style attributes (`[Controller]`, `[HttpGet]`, `[HttpPost]`) + reflection
+- **Routes**: `/`, `/echo/{text}`, `/user-agent`, `/files/{filename}` (GET/POST)
+- **Concurrent connections** via `Task.Run` per socket
+- **Persistent connections** (keep-alive) until `Connection: close`
+- **Middleware pipeline** (ASP.NET-style `Use()` pattern with `next`)
+- **Global error handling** with 500 response
+- **Gzip compression** via `Accept-Encoding`
+- **Binary response body** support (`BodyBytes`) for compressed/file responses
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+## What I Learned
 
-# Passing the first stage
+- **TCP sockets**: `TcpListener`, `AcceptSocket`, `ReceiveAsync`, `SendAsync`
+- **HTTP protocol**: request line, headers, body; status codes; `Content-Length`, `Content-Encoding`, `Connection`
+- **Pipeline pattern**: inside-out chain, each middleware receives `next`
+- **Controller pattern**: route table, path matching (`{param}`), controller invocation via reflection
+- **Separation of concerns**: handler sets response; pipeline sends; middlewares log/transform
 
-The entry point for your HTTP server implementation is in `src/Server.cs`. Study
-and uncomment the relevant code, and push your changes to pass the first stage:
+## Code Structure
 
-```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
+```
+src/
+├── Server.cs                 # Entry point; creates HttpServer, adds middleware, runs
+├── GlobalUsings.cs           # Global usings for cross-folder types
+├── Http/
+│   ├── HttpRequest.cs        # Parses raw request (method, target, headers, body)
+│   ├── HttpResponse.cs       # Status, headers, Body or BodyBytes (binary)
+│   ├── HttpContext.cs        # Request + Response + Args per request
+│   └── HttpMethods.cs        # GET, POST, etc.
+├── Routing/
+│   ├── RouteTable.cs         # RouteEntry, RouteMatch; FindRoute; path matching with {param}
+│   ├── RouteBuilder.cs       # Scans assembly for IController; builds route table from attributes
+│   └── ControllerHandler.cs  # Route matching, controller invocation, gzip compression
+├── Controllers/
+│   ├── ControllerBase.cs     # IController + ControllerBase (Context injection)
+│   ├── ControllerAttributes.cs  # [Controller], [HttpGet], [HttpPost]
+│   ├── HomeController.cs
+│   ├── EchoController.cs
+│   ├── UserAgentController.cs
+│   └── FilesController.cs
+├── Middleware/
+│   ├── IMiddleware.cs
+│   └── LoggerMiddleware.cs
+├── Pipeline/
+│   └── HttpRequestPipeline.cs  # CreateContext → BuildChain → Run; persistent connections
+└── Server/
+    └── HttpServer.cs         # TcpListener, accept loop, Task.Run per connection
 ```
 
-Time to move on to the next stage!
+**Flow:** `HttpServer.Run` → accept socket → `HttpRequestPipeline.RunAsync` (loop: receive → build chain → run pipeline → send). Pipeline built inside-out: `ControllerHandler` core; each middleware wraps rest (`next` param). `ControllerHandler` matches route via `RouteTable.FindRoute`, invokes controller, sets response.
 
-# Stage 2 & beyond
+## Run
 
-Note: This section is for stages 2 and beyond.
+```sh
+dotnet run -- <directory>   # e.g. dotnet run -- ./tmp for /files endpoint
+```
 
-1. Ensure you have `dotnet (9.0)` installed locally
-1. Run `./your_program.sh` to run your program, which is implemented in
-   `src/Server.cs`.
-1. Commit your changes and run `git push origin master` to submit your solution
-   to CodeCrafters. Test output will be streamed to your terminal.
+Server listens on port `4221`.

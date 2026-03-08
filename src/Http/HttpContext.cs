@@ -1,4 +1,4 @@
-namespace codecrafters_http_server.src;
+namespace codecrafters_http_server.src.Http;
 
 public class HttpContext
 {

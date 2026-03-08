@@ -1,9 +1,4 @@
-namespace codecrafters_http_server.src;
-
-public interface IMiddleware
-{
-    public Task InvokeAsync(HttpContext ctx, Func<Task> next);
-}
+namespace codecrafters_http_server.src.Middleware;
 
 public class LoggerMiddleware : IMiddleware
 {

@@ -1,11 +1,18 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection;
 
-namespace codecrafters_http_server.src;
+namespace codecrafters_http_server.src.Server;
 
-public class HttpServer(int port = 4221)
+public class HttpServer
 {
-    private readonly int Port = port;
+    private readonly int Port;
+
+    public HttpServer(int port = 4221)
+    {
+        Port = port;
+        RouteTable.Current = RouteBuilder.Build(Assembly.GetExecutingAssembly());
+    }
 
     public HttpServer AddMiddleware(IMiddleware middleware)
     {
@@ -18,9 +25,9 @@ public class HttpServer(int port = 4221)
         var listener = new TcpListener(IPAddress.Any, Port);
         listener.Start();
 
-        while (true)
+        while (true) // Accept loop: each connection handled concurrently (Task.Run)
         {
-            var socket = listener.AcceptSocket();
+            var socket = listener.AcceptSocket(); // New connection received; one pipeline per connection
             var pipeline = new HttpRequestPipeline()
             {
                 OnErrorAction = async (sock) =>

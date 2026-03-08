@@ -1,9 +1,9 @@
-namespace codecrafters_http_server.src;
+namespace codecrafters_http_server.src.Http;
 
 public class HttpRequest
 {
     public const string HTTP_VERSION = "HTTP/1.1";
-    public HttpMethods Method { get; set; }
+    public HttpMethod Method { get; set; }
     public string Target { get; set; }
     public Dictionary<string, string> Headers { get; set; } = new();
     public string Body { get; set; } = string.Empty;
@@ -19,12 +19,12 @@ public class HttpRequest
 
         if (string.Equals(methodString, "GET"))
         {
-            Method = HttpMethods.GET;
+            Method = HttpMethod.GET;
         }
 
         if (string.Equals(methodString, "POST"))
         {
-            Method = HttpMethods.POST;
+            Method = HttpMethod.POST;
         }
 
         bool readingHeaders = true;

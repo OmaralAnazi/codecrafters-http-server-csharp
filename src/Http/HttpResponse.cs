@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace codecrafters_http_server.src;
+namespace codecrafters_http_server.src.Http;
 
 public class HttpResponse
 {
@@ -8,7 +8,7 @@ public class HttpResponse
     public int StatusCode { get; set; }
     public Dictionary<string, string> Headers { get; set; }
     public string Body { get; set; }
-    public byte[]? BodyBytes { get; set; }
+    public byte[]? BodyBytes { get; set; } // For binary body (e.g. gzip-compressed)
 
     public HttpResponse(int statusCode, Dictionary<string, string>? headers = null, string? body = null)
     {
@@ -44,6 +44,7 @@ public class HttpResponse
             201 => "Created",
             404 => "Not Found",
             _ => ""
+            // Add more status codes as needed
         };
     }
 }
