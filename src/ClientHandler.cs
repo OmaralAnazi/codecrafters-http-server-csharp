@@ -86,7 +86,7 @@ public static class ClientHandler
     {
         if (ctx.Response == null) return;
 
-        var acceptEncoding = ctx.Request.Headers["Accept-Encoding"];
+        ctx.Request.Headers.TryGetValue("Accept-Encoding", out var acceptEncoding);
         if (acceptEncoding == null) return;
 
         var accepted = acceptEncoding
