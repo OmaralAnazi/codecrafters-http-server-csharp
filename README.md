@@ -59,7 +59,7 @@ src/
 ## Run
 
 ```sh
-dotnet run -- <directory>   # e.g. dotnet run -- ./tmp for /files endpoint
+dotnet run --directory <directory>   # e.g. 'dotnet run --directory /tmp' for /files endpoint
 ```
 
 Server listens on port `4221`.
